@@ -25,7 +25,9 @@
 #   - a stray LEARNINGS.md anywhere under .agents/
 #   - a root agent-skills.md (the deleted skill-system overview)
 #   - no .agents/<p>-coala-memory-agent-skill/ (the memory skill itself)
-#   - a missing/dangling .claude/skills registration for the memory skill
+#   - a missing/dangling registration for the memory skill: the VERSIONED one in
+#     .agents/skills always; the .claude/skills one only when that tree exists
+#     (it is gitignored — a bare CI checkout never has it, a local install does)
 # PASS prints one OK line. Exits non-zero on any violation.
 set -uo pipefail
 
@@ -70,15 +72,25 @@ for d in "$root"/.agents/*-coala-agent-skill/ "$root"/.agents/*-coala-memory-age
 done
 [ -n "$mem_skill" ] || err "memory" "no .agents/<p>-coala-agent-skill/ — install it with the coala-agent-skill installer"
 
-# ---- 5. Its .claude/skills registration must resolve (v3 name or legacy) ----
+# ---- 5. Registrations must resolve ----
+# The .agents/skills registration is TRACKED in git, so it is the one a fresh
+# checkout/CI can verify. The installer also writes .claude/skills/<...>, but
+# `.claude/` is gitignored by design: requiring it here made the gate fail on
+# every fresh clone (the whole test step too). Locally, when .claude/skills
+# exists, both registrations are still enforced.
 if [ -n "$mem_skill" ]; then
   mem_name="$(basename "$mem_skill")"
   base="${mem_name%-coala-memory-agent-skill}"; base="${base%-coala-agent-skill}"
-  ok_link=0
-  for cand in "$root/.claude/skills/${base}-coala-agent-skill" "$root/.claude/skills/${base}-coala-memory-agent-skill"; do
-    { [ -L "$cand" ] && [ -e "$cand" ]; } && ok_link=1
-  done
-  [ "$ok_link" -eq 1 ] || err "memory" "symlink missing or dangling in .claude/skills/${base}-coala-agent-skill (re-run the coala-agent-skill installer)"
+  agents_link="$root/.agents/skills/${base}-coala-agent-skill"
+  { [ -L "$agents_link" ] && [ -e "$agents_link" ]; } \
+    || err "memory" "missing or dangling registration .agents/skills/${base}-coala-agent-skill (re-run the coala-agent-skill installer)"
+  if [ -d "$root/.claude/skills" ]; then
+    ok_link=0
+    for cand in "$root/.claude/skills/${base}-coala-agent-skill" "$root/.claude/skills/${base}-coala-memory-agent-skill"; do
+      { [ -L "$cand" ] && [ -e "$cand" ]; } && ok_link=1
+    done
+    [ "$ok_link" -eq 1 ] || err "memory" "symlink missing or dangling in .claude/skills/${base}-coala-agent-skill (re-run the coala-agent-skill installer)"
+  fi
 fi
 
 # ---- Report ----
