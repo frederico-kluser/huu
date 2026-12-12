@@ -605,16 +605,17 @@ Passo a passo com prompts:
 ## Para que o huu serve — os pipelines empacotados
 
 O formato **planejar → descobrir → fan-out → mergear → julgar** brilha
-em processos com previsibilidade real de valor. Sete pipelines já vêm
+em processos com previsibilidade real de valor. Oito pipelines já vêm
 empacotadas (só `huu Test Suite` é marcada como o default; todas são
 **autônomas** — descobrem os próprios alvos via recon + `scope: memory`,
 sem você apontar arquivos):
 
-- **Auditorias** (cinco defaults: Security, Quality, Docs, Performance,
-  Refactor Plan) — **relatório-apenas** estrito: escrevem **só** em
+- **Auditorias** (seis defaults: Security, Quality, Docs, Performance,
+  Refactor Plan, Bug Hunt) — **relatório-apenas** estrito: escrevem **só** em
   `.huu/audits/<tópico>.md`, `<tópico>-faq.json` e
-  `<tópico>-targets.json` (mais arquivos de trabalho sob
-  `.huu/audits/.tmp/`), e no máximo **um** ajuste de `.gitignore` pra
+  `<tópico>-targets.json` — o Bug Hunt escreve o relatório
+  `.huu/audits/bugs.json` + o alvo `bug-targets.json` — (mais arquivos de
+  trabalho sob `.huu/audits/.tmp/`), e no máximo **um** ajuste de `.gitignore` pra
   que os relatórios sobrevivam ao merge. Nunca tocam `README.md`,
   `package.json`, lockfiles ou source de produção. Ferramentas
   auxiliares (gitleaks, semgrep, jscpd, lighthouse-ci…) rodam efêmeras
@@ -623,6 +624,11 @@ sem você apontar arquivos):
   churn×complexidade, Diátaxis, Core Web Vitals, Fowler/Mikado) e
   **termina com um agente juiz** que valida o relatório e devolve pra
   retrabalho (`rework`, `maxRuns 2`) se as contas não fecharem.
+  O Bug Hunt é **proof-only**: um achado só entra no JSON depois de um
+  repro executável falhar de verdade, e todos os proofs são re-executados
+  antes da consolidação; o juiz rejeita o relatório se o diff contra o
+  commit-base tocar qualquer arquivo fora de `.huu/` — ele nunca corrige
+  o bug que encontrou.
 - **Geração de testes** (`huu Test Suite`, o default) — **muta o repo
   por construção** (escreve `huu-tests.md` na raiz e insere o badge de
   cobertura no `README.md`). Regras de asserção que sobrevivem a mutation
@@ -1004,7 +1010,7 @@ Pra ninguém confundir intenção com pronto:
 
 | Estado | O quê |
 |---|---|
-| ✅ **Implementado** | **Setup de primeira execução** (interface · runtime · as chaves que faltam, validadas contra o provedor e persistidas sob `_setup`, com `huu setup` pra reabrir); Pipeline JSON v2 (work · check · memory · `dependsOn`/ondas); fan-out `per-file` e `memory`; merge determinístico `--no-ff` com fallback de conflito por agente LLM; sandbox Docker com secret-mounts; UI web (padrão) + TUI (`--cli`); modo headless `auto`; backend `jcode` (subprocesso CLI) servindo os provedores DeepSeek e OpenRouter, mais o backend `stub` sem LLM; **multi-run** (N projetos num processo sob um orçamento compartilhado — prioridade + backfill + anúncios de saída de agente no terminal); concorrência memória-aware + guarda de memória com **contabilidade de RAM host-aware** e números honestos do tamanho da máquina; **kanban verídico** (verde = mesclado, `PAUSED` → TODO); **watchdog de liveness SSE** (streams zumbis reconectam, a fila sobrevive a um refresh); isolamento de portas via shim nativo; 7 pipelines default autônomas; telemetria de tokens/custo **por agente** + total agregado da run (`totalCost`) somado em tempo real. |
+| ✅ **Implementado** | **Setup de primeira execução** (interface · runtime · as chaves que faltam, validadas contra o provedor e persistidas sob `_setup`, com `huu setup` pra reabrir); Pipeline JSON v2 (work · check · memory · `dependsOn`/ondas); fan-out `per-file` e `memory`; merge determinístico `--no-ff` com fallback de conflito por agente LLM; sandbox Docker com secret-mounts; UI web (padrão) + TUI (`--cli`); modo headless `auto`; backend `jcode` (subprocesso CLI) servindo os provedores DeepSeek e OpenRouter, mais o backend `stub` sem LLM; **multi-run** (N projetos num processo sob um orçamento compartilhado — prioridade + backfill + anúncios de saída de agente no terminal); concorrência memória-aware + guarda de memória com **contabilidade de RAM host-aware** e números honestos do tamanho da máquina; **kanban verídico** (verde = mesclado, `PAUSED` → TODO); **watchdog de liveness SSE** (streams zumbis reconectam, a fila sobrevive a um refresh); isolamento de portas via shim nativo; 8 pipelines default autônomas; telemetria de tokens/custo **por agente** + total agregado da run (`totalCost`) somado em tempo real. |
 | 🟡 **Estabilizando** | Provedor OpenRouter (reintroduzido — o padrão é DeepSeek); Pipeline Assistant / Architect flow (TUI). |
 | 🧭 **Roadmap** | **mutation score** como métrica de primeira classe (hoje os prompts miram asserções mutation-surviving, mas o pipeline não roda o mutador); **autoria de pipeline pela web** (hoje só TUI); mais backends (ACP, Claude Code); **custo de merge/judge** no total agregado. |
 

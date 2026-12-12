@@ -31,6 +31,7 @@ const AUDIT_NAMES = [
   'huu Performance Audit',
   'huu Refactor Plan',
   'huu Security Audit',
+  'huu Bug Hunt',
 ];
 
 function auditModules(): readonly DefaultPipelineModule[] {

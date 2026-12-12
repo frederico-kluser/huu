@@ -124,7 +124,7 @@ export DEEPSEEK_API_KEY=sk-...        # provedor default — ou, pro roster da O
 huu run pipelines/huu-test-suite.pipeline.json
 ```
 
-O huu traz **sete pipelines empacotados** e os materializa em
+O huu traz **oito pipelines empacotados** e os materializa em
 `./pipelines/` no primeiro launch. O default — destacado na tela de
 boas-vindas — é o **huu Test Suite**: ele seleciona sozinho os arquivos
 mais dignos de teste e escreve uma suíte de testes unitários pra eles.
@@ -177,9 +177,10 @@ Os defaults empacotados que caem em `./pipelines/` no primeiro launch:
   destacado na tela de boas-vindas).
 - **huu Knowledge System** — constrói um sistema de skills/conhecimento a
   partir do repo.
-- Cinco auditorias apenas-relatório: **huu Docs Audit**, **huu Quality
+- Seis auditorias apenas-relatório: **huu Docs Audit**, **huu Quality
   Audit**, **huu Performance Audit**, **huu Refactor Plan**, **huu Security
-  Audit**.
+  Audit** e **huu Bug Hunt** (caça bugs provados: cada achado só entra no
+  JSON depois de um repro executável falhar, e nada é corrigido).
 
 Veja [Pipelines default empacotados](#pipelines-default-empacotados) pra a
 tabela completa.
@@ -511,7 +512,7 @@ transcrições por agente — o run continua auditável de fora.
 
 ## Pipelines default empacotados
 
-Na primeira execução, o huu materializa sete pipelines iniciais
+Na primeira execução, o huu materializa oito pipelines iniciais
 agnósticos de framework dentro de `pipelines/`. Eles são
 **idempotentes** — nunca sobrescrevem um arquivo existente, então
 editar um preserva suas mudanças entre launches.
@@ -525,15 +526,18 @@ editar um preserva suas mudanças entre launches.
 | **huu Performance Audit** | Varredura estática de hotspots (N+1, big-O, I/O sync, sinais de memory leak), Core Web Vitals pra frontends, checklist USE pra backends/CLIs. | [Método USE](https://www.brendangregg.com/usemethod.html) + [Core Web Vitals](https://web.dev/articles/vitals) |
 | **huu Refactor Plan** | Baseline de testes de caracterização, catálogo de smells do Fowler por arquivo, ranking top-5 de targets, grafo de dependências estilo Mikado estático, recomendações finais. Só plano — sem reescrita de código. | [Catálogo Fowler](https://refactoring.com/catalog/) + [Método Mikado](https://www.manning.com/books/the-mikado-method) |
 | **huu Security Audit** | Varredura de secrets com gitleaks, scan OWASP Top 10:2025 por arquivo, scan de CVE de dependências, checagem de supply chain & postura de CI, roadmap de remediação alinhado com CWE Top 25:2025. | [OWASP Top 10](https://owasp.org/Top10/2025/) + [CWE Top 25](https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html) |
+| **huu Bug Hunt** | Caça bugs **provados**: o recon escolhe os alvos, agentes em paralelo formulam hipóteses e escrevem um repro mínimo por candidato, só o repro que falha vira achado, e a verificação re-executa cada proof antes da consolidação. O entregável é `.huu/audits/bugs.json` (`huu-bug-report-v1`) com arquivo, linha, severidade, descrição e evidência executável — nenhuma correção é aplicada. | [ISO/IEC/IEEE 29119-3](https://www.iso.org/standard/81291.html) (documentação de caso de teste) + repro mínimo determinístico |
 
-As cinco auditorias agora **terminam com um step juiz que valida o
+As seis auditorias agora **terminam com um step juiz que valida o
 relatório** — um node `check` que verifica se o relatório está completo
 e internamente consistente, voltando uma vez pra retrabalho quando não
 está — e a auditoria de segurança segue o OWASP Top 10:2025. A tabela
 no [`AGENTS.md`](../AGENTS.md) é a fonte detalhada por pipeline.
 
-**Contrato de apenas-relatório pras cinco auditorias.** Elas escrevem
-APENAS em `.huu/audits/<topico>.md` e `.huu/audits/<topico>-faq.json`,
+**Contrato de apenas-relatório pras seis auditorias.** Elas escrevem
+APENAS em `.huu/audits/<topico>.md` e `.huu/audits/<topico>-faq.json`
+(o Bug Hunt escreve `.huu/audits/bugs.json` e o alvo
+`.huu/audits/bug-targets.json`),
 mais no máximo um ajuste de `.gitignore` (uma linha `.huu/` commitada
 vira `.huu/*` + `!.huu/audits/` — sem isso, os relatórios são
 silenciosamente descartados no merge da etapa). Nunca modificam seu
