@@ -1,6 +1,6 @@
 ---
 name: huu-coala-agent-skill
-description: "Memória e catálogo CoALA/SQLite LOCAIS do projeto huu — o que já se decidiu, como se faz aqui e ONDE está cada coisa: notas (decisões, factos, procedimentos), documentos ingeridos e mapa do código (símbolos com ficheiro:linha), puxados por níveis (map → recall → search/symbols → get) em vez de despejados no contexto. Use SEMPRE que trabalhar em huu: no início de uma tarefa não trivial para recuperar contexto, quando precisar de 'o que sabemos sobre…', 'porque decidimos…', 'como se faz isto aqui', 'onde está definido…', 'que ficheiros usam…', e no fim para registar o que for durável e verificado. Não usar para segredos nem para estado volátil da tarefa."
+description: "Memória e catálogo CoALA/SQLite LOCAIS do projeto huu: decisões, factos e procedimentos, documentos ingeridos e mapa do código (símbolos com ficheiro:linha), puxados por níveis (map → recall → search/symbols → get). Use ao começar tarefas não triviais em huu ('o que sabemos sobre…', 'porque decidimos…', 'onde está definido…') e no fim para registar o que for durável e verificado. Sem segredos nem estado volátil."
 metadata:
   type: coala-project-memory
   technique: coala
@@ -38,6 +38,31 @@ sobre o código só com o que a memória diz.
   procurar várias vezes é o método, não um sinal de falha.
 - O `recall` e o `map` re-sincronizam sozinhos quando o projeto muda (`$COALA sync` força).
 
+## Mais comandos do motor (fora dos níveis)
+
+| Comando | Para quê |
+|---|---|
+| `$COALA where` | que base local é usada e porquê |
+| `$COALA init` | cria/migra o esquema (idempotente, aditivo) |
+| `$COALA sync [--only code] [--dry-run]` | re-ingere os documentos do `ingest.json` + catálogo de código (idempotente) |
+| `$COALA ingest` | alias do `sync` |
+| `$COALA reindex [--vacuum]` | reconstrói o índice BM25F (e compacta a base) |
+| `$COALA review` | fila de consolidação: âncoras desatualizadas, quase-duplicadas, sem chave, longas |
+| `$COALA graph <entidade> [--depth 2]` | travessia do grafo de entidades (CTE recursiva) |
+| `$COALA link <src> <rel> <dst>` | cria uma aresta explícita entre entidades |
+| `$COALA export [--format md\|json\|jsonl] [--out F]` | dump completo (segredos mascarados); usa `--out` acima de 48 KB |
+| `$COALA import --from <db> \| --jsonl <f> [--dry-run]` | copia registos de outra base/JSONL (idempotente, preserva histórico) |
+| `$COALA backup [--out F]` · `$COALA restore --from F --yes` | snapshot consistente e reposição (guarda a base atual antes) |
+| `$COALA forget --tag T [--dry-run]` | APAGA de verdade os registos da tag (irreversível; ensaia com `--dry-run`) |
+| `$COALA supersede <id> --content "…"` | substitui explicitamente um facto (o antigo fica no histórico) |
+| `$COALA --selftest` | testes determinísticos OFFLINE em base temporária (não toca na memória real) |
+
+- Flags globais em qualquer posição: `--db <ficheiro>` e `--json`; `--db`/`COALA_DB` exige uma pasta que
+  já exista (um caminho errado falha em vez de criar uma memória vazia).
+- `search` intercala documentos (no máximo 2 segmentos por ficheiro) para um documento gigante não
+  esconder os restantes; `--limit` controla o total.
+- Números negativos (`--budget`, `--limit`, `--top`, `--depth`, …) são erro de uso (exit 2), não «vazio».
+
 ## Aprender (no fim da tarefa)
 
 Regista SÓ o que for **durável**, **verificado** e **não estiver já no código nem nos documentos**: a
@@ -51,7 +76,8 @@ $COALA add --type episodic   --content "AAAA-MM-DD: …o que aconteceu e o que s
 ```
 
 - **`--key` sempre** em factos e procedimentos: o mesmo `add` com a MESMA chave suplanta a versão anterior
-  (ou `$COALA supersede <id> --content "…"`). O histórico fica; nada se apaga.
+  (ou `$COALA supersede <id> --content "…"`). O histórico fica; nada se apaga (a única exceção:
+  `forget --tag`, por privacidade, apaga de verdade).
 - **Cita os ficheiros** de que a nota fala (`src/x.py`): ficam ligados a ela, e se mudarem a nota passa a
   avisar `⚠ … mudou desde que esta nota foi escrita` — aí confirma no código e corrige-a com `supersede`.
 - Se o `add` disser «parecida com #N», era uma atualização: usa `supersede N` em vez de duplicar.
