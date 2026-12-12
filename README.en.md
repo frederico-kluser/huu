@@ -601,15 +601,16 @@ Step-by-step walkthrough with prompts:
 ## What huu is for — the bundled pipelines
 
 The **plan → discover → fan-out → merge → judge** shape shines in
-processes with real, predictable value. Seven pipelines ship bundled
+processes with real, predictable value. Eight pipelines ship bundled
 (only `huu Test Suite` is flagged as the default; all are **autonomous**
 — they discover their own targets via recon + `scope: memory`, with you
 pointing at no files):
 
-- **Audits** (five defaults: Security, Quality, Docs, Performance,
-  Refactor Plan) — strict **report-only**: they write **only** to
-  `.huu/audits/<topic>.md`, `<topic>-faq.json` and `<topic>-targets.json`
-  (plus working files under `.huu/audits/.tmp/`), and at most **one**
+- **Audits** (six defaults: Security, Quality, Docs, Performance,
+  Refactor Plan, Bug Hunt) — strict **report-only**: they write **only** to
+  `.huu/audits/<topic>.md`, `<topic>-faq.json` and `<topic>-targets.json` —
+  Bug Hunt writes the report `.huu/audits/bugs.json` + the target list
+  `bug-targets.json` — (plus working files under `.huu/audits/.tmp/`), and at most **one**
   `.gitignore` adjustment so the reports survive the merge. They never
   touch `README.md`, `package.json`, lockfiles, or production source.
   Auxiliary tools (gitleaks, semgrep, jscpd, lighthouse-ci…) run
@@ -618,6 +619,11 @@ pointing at no files):
   10:2025, churn×complexity, Diátaxis, Core Web Vitals, Fowler/Mikado)
   and **ends with a judge agent** that validates the report and sends it
   back for rework (`rework`, `maxRuns 2`) if the numbers don't add up.
+  Bug Hunt is **proof-only**: a finding only enters the JSON after an
+  executable repro actually fails, and every proof is re-run before
+  consolidation; the judge rejects the report if the diff against the
+  run's base commit touches anything outside `.huu/` — it never fixes the
+  bug it found.
 - **Test generation** (`huu Test Suite`, the default) — **mutates the
   repo by construction** (writes `huu-tests.md` to the root and inserts
   the coverage badge into `README.md`). Assertion rules that survive

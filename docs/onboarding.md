@@ -171,8 +171,10 @@ The bundled defaults that land in `./pipelines/` on first launch:
 - **huu Test Suite** — autonomous unit-test suite (the default, highlighted
   on the welcome screen).
 - **huu Knowledge System** — builds a skills/knowledge system from the repo.
-- Five report-only audits: **huu Docs Audit**, **huu Quality Audit**,
-  **huu Performance Audit**, **huu Refactor Plan**, **huu Security Audit**.
+- Six report-only audits: **huu Docs Audit**, **huu Quality Audit**,
+  **huu Performance Audit**, **huu Refactor Plan**, **huu Security Audit**
+  and **huu Bug Hunt** (proof-only bug hunting: a finding only enters the
+  JSON after an executable repro fails, and nothing is fixed).
 
 See [Bundled default pipelines](#bundled-default-pipelines) for the full
 table.
@@ -493,7 +495,7 @@ per-agent transcripts, so the run stays auditable from the outside.
 
 ## Bundled default pipelines
 
-On first run, huu materializes seven framework-agnostic starter pipelines
+On first run, huu materializes eight framework-agnostic starter pipelines
 into `pipelines/`. They are **idempotent** — they never overwrite an
 existing file, so editing one preserves your changes across launches.
 
@@ -506,15 +508,18 @@ existing file, so editing one preserves your changes across launches.
 | **huu Performance Audit** | Static hotspot scan (N+1, big-O, sync I/O, memory leak signals), Core Web Vitals for frontends, USE-method checklist for backends/CLIs. | [USE method](https://www.brendangregg.com/usemethod.html) + [Core Web Vitals](https://web.dev/articles/vitals) |
 | **huu Refactor Plan** | Characterization-test baseline, per-file Fowler smell catalog, top-5 target ranking, static Mikado-style dependency graph, final Fowler-catalog recommendations. Plan-only — no code rewrites. | [Fowler refactoring catalog](https://refactoring.com/catalog/) + [Mikado method](https://www.manning.com/books/the-mikado-method) |
 | **huu Security Audit** | gitleaks secrets sweep, OWASP Top 10:2025 per-file scan, dependency CVE scan, supply-chain & CI posture check, CWE Top 25:2025-aligned remediation roadmap. | [OWASP Top 10](https://owasp.org/Top10/2025/) + [CWE Top 25](https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html) |
+| **huu Bug Hunt** | **Proof-only** bug hunt: recon picks the targets, parallel agents form hypotheses and write a minimal repro per candidate, only a repro that actually fails becomes a finding, and a verification step re-runs every proof before consolidation. The deliverable is `.huu/audits/bugs.json` (`huu-bug-report-v1`) with file, line, severity, description and executable evidence — no fix is ever applied. | [ISO/IEC/IEEE 29119-3](https://www.iso.org/standard/81291.html) (test-case documentation) + deterministic minimal repro |
 
-The five audits now **end with a report-validating judge step** — a
+The six audits now **end with a report-validating judge step** — a
 `check` node that verifies the report is complete and internally
 consistent, looping back once for rework when it isn't — and the
 security audit follows OWASP Top 10:2025. The table in
 [`AGENTS.md`](../AGENTS.md) is the detailed per-pipeline source.
 
-**Report-only contract for the five audits.** They write ONLY to
-`.huu/audits/<topic>.md` and `.huu/audits/<topic>-faq.json`, plus at
+**Report-only contract for the six audits.** They write ONLY to
+`.huu/audits/<topic>.md` and `.huu/audits/<topic>-faq.json` (Bug Hunt
+writes `.huu/audits/bugs.json` and the target list
+`.huu/audits/bug-targets.json`), plus at
 most one `.gitignore` adjustment (a committed `.huu/` line becomes
 `.huu/*` + `!.huu/audits/`, otherwise the reports are silently dropped
 by the stage merge). They never modify your README, `package.json`,

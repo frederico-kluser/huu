@@ -411,7 +411,7 @@ The judge is responsible for the actual arithmetic; huu only does string substit
 
 ### Idiom: judge-validates-report
 
-The five bundled report-only audits (Docs / Quality / Performance / Refactor / Security) all end with the same pattern: a **final check step** whose `condition` demands the report be complete and internally consistent — required sections present with real content (no placeholders), FAQ JSON counts matching the report's summary tables, recommendations ordered critical → warn → info, and `git status` clean outside `.huu/`. The shared condition text is built by `reportJudgeCondition()` in `src/lib/default-pipelines/knowledge-protocol.ts` so all five audits demand the same bar.
+The five markdown-report audits (Docs / Quality / Performance / Refactor / Security) all end with the same pattern: a **final check step** whose `condition` demands the report be complete and internally consistent — required sections present with real content (no placeholders), FAQ JSON counts matching the report's summary tables, recommendations ordered critical → warn → info, and a clean diff outside `.huu/`. The shared condition text is built by `reportJudgeCondition()` in `src/lib/default-pipelines/knowledge-protocol.ts` so all five demand the same bar. **huu Bug Hunt** applies the same final-judge pattern to a different artifact: a `huu-bug-report-v1` JSON at `.huu/audits/bugs.json` whose entries must each carry a re-runnable proof, and whose no-fix invariant is that the diff against `$baseCommit` never touches a file a bug points at.
 
 Two outcomes, `maxRuns: 2`:
 
@@ -916,10 +916,11 @@ On first app mount, `pipeline-bootstrap.ts` materializes a catalog of framework-
 | `huu-performance-audit.pipeline.json` | huu Performance Audit | 5 | project · per-file · 3× project | N+1 / big-O / sync-I/O / Core Web Vitals / USE checklist. |
 | `huu-refactor.pipeline.json` | huu Refactor Plan | 5 | project · per-file · 3× project | Fowler smell catalog + static Mikado-style dependency graph. |
 | `huu-security-audit.pipeline.json` | huu Security Audit | 5 | 2× project · per-file · 2× project | gitleaks secrets sweep + OWASP Top 10 per-file + dep CVE scan + remediation. |
+| `huu-bug-hunt.pipeline.json` | huu Bug Hunt | 7 | 4× project · memory · check | Proof-only bug hunt: recon targets, parallel failing-repro proofs, re-verification, `huu-bug-report-v1` JSON. No fixes. |
 
 ### Strict report-only contract
 
-The five audit pipelines write **only** under `.huu/audits/<topic>.md` and `.huu/audits/<topic>-faq.json` (working files under `.huu/audits/.tmp/`). They never touch `README.md`, `package.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`, lockfiles, or any production source. Tools that need to be present (semgrep, jscpd, gitleaks, lighthouse-ci, …) are invoked ephemerally via `npx --yes`, `pipx run`, or vendored binaries under `$HOME/.huu/bin/`.
+The six audit pipelines write **only** under `.huu/audits/` — markdown reports as `.huu/audits/<topic>.md` + `.huu/audits/<topic>-faq.json`, and Bug Hunt as `.huu/audits/bugs.json` + `.huu/audits/bug-targets.json` (working files under `.huu/audits/.tmp/`). They never touch `README.md`, `package.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`, lockfiles, or any production source. Tools that need to be present (semgrep, jscpd, gitleaks, lighthouse-ci, …) are invoked ephemerally via `npx --yes`, `pipx run`, or vendored binaries under `$HOME/.huu/bin/`. Bug Hunt goes one step further: every reported bug must have been reproduced by a command that ran and failed, and the judge re-checks that not one buggy file was modified.
 
 Only `huu Test Suite` mutates production state — by design: it writes `huu-tests.md` to repo root and inserts a tests-coverage badge into `README.md`. That's a setup pipeline, not an audit.
 

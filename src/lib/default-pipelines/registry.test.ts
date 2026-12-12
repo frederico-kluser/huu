@@ -10,6 +10,7 @@ const AUDIT_NAMES = [
   'huu Performance Audit',
   'huu Refactor Plan',
   'huu Security Audit',
+  'huu Bug Hunt',
 ];
 
 function checkSteps(p: Pipeline): CheckStep[] {
@@ -17,12 +18,12 @@ function checkSteps(p: Pipeline): CheckStep[] {
 }
 
 describe('default-pipelines registry', () => {
-  it('registers 7 defaults with unique names and filenames', () => {
-    expect(DEFAULT_PIPELINES).toHaveLength(7);
+  it('registers 8 defaults with unique names and filenames', () => {
+    expect(DEFAULT_PIPELINES).toHaveLength(8);
     const names = new Set(DEFAULT_PIPELINES.map((m) => m.DEFAULT_PIPELINE_NAME));
     const files = new Set(DEFAULT_PIPELINES.map((m) => m.DEFAULT_PIPELINE_FILENAME));
-    expect(names.size).toBe(7);
-    expect(files.size).toBe(7);
+    expect(names.size).toBe(8);
+    expect(files.size).toBe(8);
   });
 
   it('every default round-trips through the pipeline-io schema (incl. topology)', () => {

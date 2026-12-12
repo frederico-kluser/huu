@@ -14,6 +14,7 @@ import * as qualityAudit from './huu-quality-audit.js';
 import * as performanceAudit from './huu-performance-audit.js';
 import * as refactor from './huu-refactor.js';
 import * as securityAudit from './huu-security-audit.js';
+import * as bugHunt from './huu-bug-hunt.js';
 import type { Pipeline } from '../types.js';
 
 export interface DefaultPipelineModule {
@@ -31,4 +32,5 @@ export const DEFAULT_PIPELINES: readonly DefaultPipelineModule[] = [
   performanceAudit,
   refactor,
   securityAudit,
+  bugHunt,
 ];

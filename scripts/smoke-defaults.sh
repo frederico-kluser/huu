@@ -50,6 +50,7 @@ EXPECTED=(
   "huu-performance-audit.pipeline.json"
   "huu-refactor.pipeline.json"
   "huu-security-audit.pipeline.json"
+  "huu-bug-hunt.pipeline.json"
 )
 
 for f in "${EXPECTED[@]}"; do
